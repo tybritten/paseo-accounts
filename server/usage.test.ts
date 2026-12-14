@@ -41,6 +41,16 @@ describe("mergeUsage", () => {
     expect(merged.fetchedAt).toBe("2026-09-23T08:00:00.000Z");
   });
 
+  it("keeps a pay-as-you-go account's spend through a failed refresh, and takes a newer figure", () => {
+    const spend = (usedMinor: number) => reading({ windows: [], extra: { usedMinor, limitMinor: 1_000_000, currency: "USD", exponent: 2 } });
+    const failed = mergeUsage(spend(23_765), reading({ windows: [], error: "offline" }));
+    expect(failed.extra?.usedMinor).toBe(23_765);
+    expect(failed.error).toBe("offline");
+    // Rate-limited: no error, but nothing read either.
+    expect(mergeUsage(spend(23_765), reading({ windows: [] })).extra?.usedMinor).toBe(23_765);
+    expect(mergeUsage(spend(23_765), spend(23_811)).extra?.usedMinor).toBe(23_811);
+  });
+
   it("only lets the CLI's cached copy replace an older reading", () => {
     const older = reading({ fetchedAt: "2026-09-23T07:00:00.000Z", cached: true });
     expect(mergeUsage(reading(), older)).toEqual(reading());

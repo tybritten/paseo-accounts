@@ -37,11 +37,12 @@ export function showLimit(usage: Usage, resetsAt: string | null): Usage {
 }
 
 /**
- * The reading to show after a refresh. A failed or rate-limited refresh keeps the last windows, and
+ * The reading to show after a refresh. A failed or rate-limited refresh keeps the last reading, and
  * the CLI's own cached copy only replaces a reading it is newer than.
  */
 export function mergeUsage(previous: Usage | undefined, next: Usage): Usage {
-  if (!previous || previous.windows.length === 0) return next;
+  // A pay-as-you-go account has no windows, only what it has spent: that is a reading to keep too.
+  if (!previous || (previous.windows.length === 0 && (!previous.extra || next.extra))) return next;
   if (next.windows.length === 0) return { ...previous, error: next.error };
   if (next.cached && Date.parse(next.fetchedAt) <= Date.parse(previous.fetchedAt)) return previous;
   // Claude's own cached copy has no extra-usage budget; keep the last one we read.
