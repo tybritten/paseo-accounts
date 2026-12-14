@@ -1,6 +1,6 @@
 # Paseo Accounts
 
-[![CI](https://github.com/jgreys/paseo-accounts/actions/workflows/ci.yml/badge.svg)](https://github.com/jgreys/paseo-accounts/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@jgreys/paseo-accounts)](https://www.npmjs.com/package/@jgreys/paseo-accounts)
+> This is a fork of [jgreys/paseo-accounts](https://github.com/jgreys/paseo-accounts) by Greys. It adds two things, described under [What this fork adds](#what-this-fork-adds); everything else is the original plugin.
 
 Use several Claude, ChatGPT (Codex), GitHub Copilot, Kimi Code, OpenCode Go, Pi and Oh My Pi subscriptions side by side in [Paseo](https://paseo.sh), without logging in and out of the CLI.
 
@@ -22,8 +22,15 @@ Use several Claude, ChatGPT (Codex), GitHub Copilot, Kimi Code, OpenCode Go, Pi 
 - **Several hosts.** Each Paseo host keeps its own accounts, and the Accounts screen says which host you're looking at.
 - **Fork to another provider (optional).** When every account of a provider is out, a stopped chat can carry on in a new agent on the next provider with a free account (ChatGPT, then Kimi Code, then OpenCode, Copilot, Pi, Oh My Pi), then any other provider Paseo has available on the host.
 - **Copilot, Kimi Code, OpenCode Go, Pi and Oh My Pi.** Add accounts for any provider installed on the host from **Add account** at the top. A provider only gets a section (and a line in the summary) once it runs agents or has an account you added. Kimi accounts sign in with `kimi login`, show 5-hour and monthly usage, and switch on limits like Claude.
-- **Project folders.** Dedicate an account to one or more folders: agents working there use it, and no other agent moves onto it.
-- **Everything else stays the same.** Every account shares your settings, skills, plugins, MCP servers, `CLAUDE.md`/`AGENTS.md` and conversation history.
+- **Project folders.** Dedicate an account to one or more folders: agents working there use it, and no other agent moves onto it. In this fork, a project's Git worktrees count as its folder too.
+- **Everything else stays the same.** Every account shares your settings, skills, plugins, MCP servers, `CLAUDE.md`/`AGENTS.md` and conversation history. In this fork, Claude accounts can keep their own history instead.
+
+## What this fork adds
+
+- **Folder rules follow worktrees.** Paseo keeps its worktrees under `~/.paseo/worktrees`, outside the project's folder, so upstream routes an agent in a worktree as if it had no folder rule. Here a worktree also counts as its repository's main checkout. See [Project folders](#project-folders).
+- **Claude history per account (optional).** Upstream always shares one conversation history between Claude accounts. A setting, **Share Claude history between accounts**, turns that off so each added account keeps its own. See [Claude history per account](#claude-history-per-account).
+
+Both are off the upstream path by default: without worktrees or with the setting left on, the plugin behaves as upstream does.
 
 ## Install
 
@@ -32,24 +39,20 @@ Requirements:
 - Paseo 0.11.0 or later, with plugins enabled (**Settings → Plugins → Enable plugins**).
 - The `claude` and/or `codex` CLI installed where the daemon runs, the same ones Paseo already uses.
 
-Install it from the Paseo plugin directory (or **Paseo Cafe**):
+Install this fork from GitHub:
 
 ```bash
-paseo plugin add jgreys/accounts
-```
-
-npm gets new versions before the directory has reviewed them:
-
-```bash
-paseo plugin install npm:@jgreys/paseo-accounts
+paseo plugin install github:tybritten/paseo-accounts --ref worktree-folder-rules
 ```
 
 To run it from a checkout instead:
 
 ```bash
-git clone https://github.com/jgreys/paseo-accounts.git ~/projects/paseo-accounts
+git clone -b worktree-folder-rules https://github.com/tybritten/paseo-accounts.git ~/projects/paseo-accounts
 paseo plugin install ~/projects/paseo-accounts
 ```
+
+The fork keeps the plugin id `paseo-accounts`, so remove the upstream plugin first if it is installed. The Paseo plugin directory (`jgreys/accounts`) and npm (`@jgreys/paseo-accounts`) carry the upstream plugin, without the changes above.
 
 After pulling or editing a checkout, apply changes with `paseo plugin reload paseo-accounts`.
 
