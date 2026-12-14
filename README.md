@@ -42,13 +42,13 @@ Requirements:
 Install this fork from GitHub:
 
 ```bash
-paseo plugin install github:tybritten/paseo-accounts --ref worktree-folder-rules
+paseo plugin install github:tybritten/paseo-accounts
 ```
 
 To run it from a checkout instead:
 
 ```bash
-git clone -b worktree-folder-rules https://github.com/tybritten/paseo-accounts.git ~/projects/paseo-accounts
+git clone https://github.com/tybritten/paseo-accounts.git ~/projects/paseo-accounts
 paseo plugin install ~/projects/paseo-accounts
 ```
 
