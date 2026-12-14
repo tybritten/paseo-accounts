@@ -23,6 +23,20 @@ describe("Paseo usage source", () => {
     expect(report.windows[1]?.summary).toBeUndefined();
   });
 
+  it("reports what a pay-as-you-go account spent when it has no quota windows", () => {
+    const report = usageReport(account({ plan: null }), {
+      fetchedAt: "2026-11-01T00:00:00Z",
+      error: null,
+      cached: false,
+      resets: null,
+      windows: [],
+      extra: { usedMinor: 23765, limitMinor: 1000000, currency: "USD", exponent: 2 },
+    });
+    if (report.status !== "available") throw new Error("expected a reading");
+    expect(report.windows).toEqual([]);
+    expect(report.balances).toEqual([{ id: "extra_usage", label: "Spend", used: 237.65, limit: 10000, remaining: 9762.35, unit: "usd" }]);
+  });
+
   it("says a signed-out account needs signing in, not that it has no usage", () => {
     expect(usageReport(account({ signedIn: false }), undefined)).toEqual({ status: "error", error: "Signed out. Sign in again in Accounts." });
   });
